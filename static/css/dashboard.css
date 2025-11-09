@@ -1,0 +1,285 @@
+/* Custom styles for recruitment dashboard */
+:root {
+    --primary-color: #007bff;
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --info-color: #17a2b8;
+    --secondary-color: #6c757d;
+}
+
+/* Avatar circles for candidates */
+.avatar-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color), var(--info-color));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 1.2em;
+    text-transform: uppercase;
+}
+
+/* Candidate cards */
+.candidate-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    border: 1px solid #e9ecef;
+}
+
+.candidate-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.candidate-card .card-header {
+    background: linear-gradient(135deg, #f8f9fa, #ffffff);
+    border-bottom: 1px solid #e9ecef;
+}
+
+/* Score badges */
+.score-badge {
+    font-size: 1em !important;
+    min-width: 45px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+}
+
+.badge-success {
+    background: linear-gradient(135deg, var(--success-color), #20c997) !important;
+}
+
+.badge-warning {
+    background: linear-gradient(135deg, var(--warning-color), #fd7e14) !important;
+}
+
+.badge-danger {
+    background: linear-gradient(135deg, var(--danger-color), #e74c3c) !important;
+}
+
+/* Status badges */
+.status-badge {
+    font-size: 0.75em;
+    padding: 0.25rem 0.5rem;
+}
+
+.bg-new {
+    background-color: var(--secondary-color) !important;
+}
+
+.bg-working {
+    background-color: var(--warning-color) !important;
+}
+
+.bg-qualified {
+    background-color: var(--success-color) !important;
+}
+
+.bg-rejected {
+    background-color: var(--danger-color) !important;
+}
+
+/* Source badges */
+.source-badge {
+    font-size: 0.7em;
+    border: 1px solid;
+    background: transparent !important;
+    color: inherit;
+}
+
+.bg-outline-betterteam {
+    border-color: var(--info-color);
+    color: var(--info-color);
+}
+
+.bg-outline-apollo {
+    border-color: var(--warning-color);
+    color: var(--warning-color);
+}
+
+.bg-outline-csv_upload {
+    border-color: var(--secondary-color);
+    color: var(--secondary-color);
+}
+
+/* Contact info styling */
+.contact-info {
+    font-size: 0.9em;
+}
+
+.contact-info i {
+    width: 16px;
+    opacity: 0.7;
+}
+
+/* Card footer buttons */
+.card-footer .btn {
+    font-size: 0.8em;
+    padding: 0.25rem 0.5rem;
+}
+
+/* Statistics cards */
+.card.bg-primary,
+.card.bg-success,
+.card.bg-warning,
+.card.bg-info {
+    background: linear-gradient(135deg, var(--primary-color), #0056b3) !important;
+}
+
+.card.bg-success {
+    background: linear-gradient(135deg, var(--success-color), #1e7e34) !important;
+}
+
+.card.bg-warning {
+    background: linear-gradient(135deg, var(--warning-color), #d39e00) !important;
+}
+
+.card.bg-info {
+    background: linear-gradient(135deg, var(--info-color), #117a8b) !important;
+}
+
+/* Progress bars */
+.progress {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #e9ecef;
+}
+
+.progress-bar {
+    transition: width 0.6s ease;
+}
+
+/* Search and filter form */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Navigation */
+.navbar-brand {
+    font-weight: bold;
+}
+
+.navbar-nav .nav-link {
+    transition: color 0.2s ease-in-out;
+}
+
+.navbar-nav .nav-link:hover {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.navbar-nav .nav-link.active {
+    color: #fff !important;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+}
+
+/* Modal enhancements */
+.modal-header {
+    background: linear-gradient(135deg, var(--primary-color), #0056b3);
+    color: white;
+}
+
+.modal-header .btn-close {
+    filter: invert(1);
+}
+
+/* Table enhancements */
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+}
+
+/* Upload area styling */
+#csv-file {
+    padding: 0.75rem;
+    border: 2px dashed #dee2e6;
+    border-radius: 0.375rem;
+    background-color: #f8f9fa;
+    transition: all 0.2s ease-in-out;
+}
+
+#csv-file:hover {
+    border-color: var(--primary-color);
+    background-color: rgba(0, 123, 255, 0.05);
+}
+
+/* Job info sections */
+.job-info {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.job-info:last-child {
+    border-bottom: none;
+}
+
+.job-info h6 {
+    margin-bottom: 0.25rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .candidate-card .card-header {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+    
+    .candidate-card .score-badge {
+        margin-top: 0.5rem;
+        align-self: flex-end;
+    }
+    
+    .card-footer .btn {
+        font-size: 0.75em;
+        padding: 0.2rem 0.4rem;
+    }
+}
+
+/* Animation keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.candidate-card {
+    animation: fadeInUp 0.3s ease-out;
+}
+
+/* Loading states */
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Error states */
+.alert-danger {
+    border-color: var(--danger-color);
+    background-color: rgba(220, 53, 69, 0.1);
+}
+
+.alert-success {
+    border-color: var(--success-color);
+    background-color: rgba(40, 167, 69, 0.1);
+}
+
+.alert-info {
+    border-color: var(--info-color);
+    background-color: rgba(23, 162, 184, 0.1);
+}
+
+.alert-warning {
+    border-color: var(--warning-color);
+    background-color: rgba(255, 193, 7, 0.1);
+}

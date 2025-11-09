@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Processing Jobs - Recruitment System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i class="fas fa-cogs me-2"></i>Processing Jobs</h2>
+        <p class="text-muted">Monitor the status of background processing tasks</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+    </a>
+</div>
+
+{% if jobs.items %}
+    {% for job in jobs.items %}
+    <div class="processing-job-card p-4">
+        <div class="row align-items-center">
+            <div class="col-md-3">
+                <h5 class="mb-1">{{ job.get_job_type_display() }}</h5>
+                <small class="text-muted">
+                    <i class="fas fa-clock me-1"></i>
+                    {{ job.created_at.strftime('%Y-%m-%d %H:%M') }}
+                </small>
+            </div>
+            
+            <div class="col-md-2">
+                {% set status_class = 'secondary' %}
+                {% if job.status == 'running' %}
+                    {% set status_class = 'primary' %}
+                {% elif job.status == 'completed' %}
+                    {% set status_class = 'success' %}
+                {% elif job.status == 'failed' %}
+                    {% set status_class = 'danger' %}
+                {% endif %}
+                
+                <span class="badge bg-{{ status_class }} status-badge">
+                    <i class="fas fa-circle me-1"></i>
+                    {{ job.get_status_display() }}
+                </span>
+            </div>
+            
+            <div class="col-md-3">
+                {% if job.status == 'running' and job.total_items > 0 %}
+                <div class="mb-2">
+                    <small class="text-muted">{{ job.processed_items }}/{{ job.total_items }} items</small>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar" style="width: {{ job.progress }}%"></div>
+                </div>
+                {% elif job.status == 'completed' and job.total_items > 0 %}
+                <div class="mb-2">
+                    <small class="text-success">Completed: {{ job.processed_items }}/{{ job.total_items }} items</small>
+                </div>
+                <div class="progress">
+                    <div class="progress-bar bg-success" style="width: 100%"></div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-md-2">
+                {% if job.completed_at %}
+                <small class="text-muted">
+                    <i class="fas fa-check-circle me-1"></i>
+                    {{ job.completed_at.strftime('%H:%M') }}
+                </small>
+                {% elif job.status == 'running' %}
+                <small class="text-primary">
+                    <i class="fas fa-spinner fa-spin me-1"></i>
+                    Processing...
+                </small>
+                {% endif %}
+            </div>
+            
+            <div class="col-md-2">
+                {% if job.error_message %}
+                <button class="btn btn-outline-danger btn-sm" 
+                        onclick="showError('{{ job.error_message|replace("'", "\\'") }}')">
+                    <i class="fas fa-exclamation-triangle me-1"></i>
+                    View Error
+                </button>
+                {% elif job.result_data %}
+                <button class="btn btn-outline-info btn-sm" 
+                        onclick="showResult('{{ job.result_data|replace("'", "\\'") }}')">
+                    <i class="fas fa-info-circle me-1"></i>
+                    View Result
+                </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Pagination -->
+    {% if jobs.pages > 1 %}
+    <nav aria-label="Jobs pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if jobs.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('processing_status', page=jobs.prev_num) }}">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in jobs.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                {% if page_num %}
+                    {% if page_num != jobs.page %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('processing_status', page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% endif %}
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">…</span>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if jobs.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('processing_status', page=jobs.next_num) }}">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <i class="fas fa-cogs fa-4x text-muted mb-3"></i>
+    <h4>No Processing Jobs</h4>
+    <p class="text-muted">No background jobs have been run yet</p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+        <i class="fas fa-play me-2"></i>Start Processing Jobs
+    </a>
+</div>
+{% endif %}
+
+<!-- Error/Result Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailModalTitle">Job Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <pre id="detailModalContent" class="bg-light p-3 rounded"></pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showError(errorMessage) {
+    document.getElementById('detailModalTitle').textContent = 'Error Details';
+    document.getElementById('detailModalContent').textContent = errorMessage;
+    const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+    modal.show();
+}
+
+function showResult(resultData) {
+    document.getElementById('detailModalTitle').textContent = 'Job Results';
+    try {
+        const parsedData = JSON.parse(resultData);
+        document.getElementById('detailModalContent').textContent = JSON.stringify(parsedData, null, 2);
+    } catch (e) {
+        document.getElementById('detailModalContent').textContent = resultData;
+    }
+    const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+    modal.show();
+}
+
+// Auto-refresh every 10 seconds for running jobs
+setInterval(() => {
+    const runningJobs = document.querySelectorAll('.badge.bg-primary');
+    if (runningJobs.length > 0) {
+        window.location.reload();
+    }
+}, 10000);
+</script>
+{% endblock %}

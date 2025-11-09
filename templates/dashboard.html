@@ -1,0 +1,428 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Recruitment System{% endblock %}
+
+{% block content %}
+<!-- Action Buttons Section -->
+<div class="action-buttons">
+    <div class="row">
+        <div class="col-12 mb-3">
+            <h4><i class="fas fa-play me-2"></i>Processing Actions</h4>
+            <p class="text-muted">Run individual processes or execute all at once</p>
+        </div>
+    </div>
+    
+    <div class="row g-3">
+        <div class="col-md-2">
+            <a href="{{ url_for('scrape_betterteam') }}" class="btn btn-outline-primary btn-action w-100">
+                <i class="fas fa-spider me-2"></i>
+                BetterTeam Scrape
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a href="{{ url_for('apollo_extract') }}" class="btn btn-outline-info btn-action w-100">
+                <i class="fas fa-rocket me-2"></i>
+                Apollo Extract
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a href="{{ url_for('download_resumes') }}" class="btn btn-outline-success btn-action w-100">
+                <i class="fas fa-download me-2"></i>
+                Download CVs
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a href="{{ url_for('grade_resumes') }}" class="btn btn-outline-warning btn-action w-100">
+                <i class="fas fa-star me-2"></i>
+                Grade CVs
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a href="{{ url_for('extract_fields') }}" class="btn btn-outline-secondary btn-action w-100">
+                <i class="fas fa-extract me-2"></i>
+                Extract Fields
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a href="{{ url_for('run_all_processes') }}" class="btn btn-primary btn-action w-100">
+                <i class="fas fa-cogs me-2"></i>
+                <strong>Run All</strong>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card p-4">
+            <div class="d-flex align-items-center">
+                <div class="flex-grow-1">
+                    <h3 class="mb-0 text-primary">{{ total_candidates }}</h3>
+                    <p class="text-muted mb-0">Total Candidates</p>
+                </div>
+                <div class="text-primary">
+                    <i class="fas fa-users fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card p-4">
+            <div class="d-flex align-items-center">
+                <div class="flex-grow-1">
+                    <h3 class="mb-0 text-success">{{ avg_score }}%</h3>
+                    <p class="text-muted mb-0">Avg Score</p>
+                </div>
+                <div class="text-success">
+                    <i class="fas fa-chart-line fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card p-4">
+            <div class="d-flex align-items-center">
+                <div class="flex-grow-1">
+                    <h3 class="mb-0 text-info">{{ new_count }}</h3>
+                    <p class="text-muted mb-0">New</p>
+                </div>
+                <div class="text-info">
+                    <i class="fas fa-user-plus fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card p-4">
+            <div class="d-flex align-items-center">
+                <div class="flex-grow-1">
+                    <h3 class="mb-0 text-warning">{{ qualified_count }}</h3>
+                    <p class="text-muted mb-0">Qualified</p>
+                </div>
+                <div class="text-warning">
+                    <i class="fas fa-user-check fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-card">
+    <form method="GET" class="row g-3">
+        <div class="col-md-3">
+            <label for="search" class="form-label">Search</label>
+            <input type="text" class="form-control" id="search" name="search" 
+                   value="{{ search_query }}" placeholder="Name, email, profession...">
+        </div>
+        <div class="col-md-2">
+            <label for="status" class="form-label">Status</label>
+            <select class="form-select" id="status" name="status">
+                <option value="">All Status</option>
+                <option value="new" {% if status_filter == 'new' %}selected{% endif %}>New</option>
+                <option value="working" {% if status_filter == 'working' %}selected{% endif %}>Working</option>
+                <option value="qualified" {% if status_filter == 'qualified' %}selected{% endif %}>Qualified</option>
+                <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="source" class="form-label">Source</label>
+            <select class="form-select" id="source" name="source">
+                <option value="">All Sources</option>
+                <option value="betterteam" {% if source_filter == 'betterteam' %}selected{% endif %}>BetterTeam</option>
+                <option value="apollo" {% if source_filter == 'apollo' %}selected{% endif %}>Apollo</option>
+                <option value="csv_upload" {% if source_filter == 'csv_upload' %}selected{% endif %}>CSV Upload</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="score" class="form-label">Score Range</label>
+            <select class="form-select" id="score" name="score">
+                <option value="">All Scores</option>
+                <option value="high" {% if score_filter == 'high' %}selected{% endif %}>High (90+)</option>
+                <option value="medium" {% if score_filter == 'medium' %}selected{% endif %}>Medium (80-89)</option>
+                <option value="low" {% if score_filter == 'low' %}selected{% endif %}>Low (<80)</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">&nbsp;</label>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search me-1"></i> Filter
+                </button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-1"></i> Clear
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Candidates Grid -->
+<div class="row g-4">
+    {% for candidate in candidates.items %}
+    <div class="col-lg-4 col-md-6">
+        <div class="candidate-card p-3 position-relative">
+            <!-- Score Badge -->
+            {% if candidate.resume_score %}
+            <div class="score-badge {{ candidate.get_score_badge_class() }}">
+                {{ candidate.resume_score }}
+            </div>
+            {% endif %}
+            
+            <!-- Candidate Info -->
+            <div class="mb-3" style="padding-right: 60px;">
+                <h5 class="mb-1">{{ candidate.name }}</h5>
+                <p class="text-muted mb-1">
+                    <i class="fas fa-envelope me-1"></i>
+                    {{ candidate.email }}
+                </p>
+                {% if candidate.phone %}
+                <p class="text-muted mb-1">
+                    <i class="fas fa-phone me-1"></i>
+                    {{ candidate.phone }}
+                </p>
+                {% endif %}
+                {% if candidate.location %}
+                <p class="text-muted mb-1">
+                    <i class="fas fa-map-marker-alt me-1"></i>
+                    {{ candidate.location }}
+                </p>
+                {% endif %}
+                {% if candidate.profession %}
+                <p class="text-muted mb-0">
+                    <i class="fas fa-briefcase me-1"></i>
+                    {{ candidate.profession }}
+                </p>
+                {% endif %}
+            </div>
+            
+            <!-- Status and Source Badges -->
+            <div class="mb-3">
+                <span class="badge bg-primary status-badge me-1">
+                    {{ candidate.get_status_display() }}
+                </span>
+                <span class="badge bg-secondary status-badge">
+                    {{ candidate.get_source_display() }}
+                </span>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary btn-sm btn-action" 
+                        onclick="viewCandidate('{{ candidate.id }}')">
+                    <i class="fas fa-eye me-1"></i>
+                    View
+                </button>
+                {% if candidate.phone %}
+                <a href="tel:{{ candidate.phone }}" class="btn btn-outline-success btn-sm btn-action">
+                    <i class="fas fa-phone me-1"></i>
+                    Call
+                </a>
+                {% endif %}
+                <a href="mailto:{{ candidate.email }}" class="btn btn-outline-info btn-sm btn-action">
+                    <i class="fas fa-envelope me-1"></i>
+                    Email
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="text-center py-5">
+            <i class="fas fa-users fa-4x text-muted mb-3"></i>
+            <h4>No candidates found</h4>
+            <p class="text-muted">Try adjusting your filters or upload candidate data</p>
+            <a href="{{ url_for('upload_file') }}" class="btn btn-primary">
+                <i class="fas fa-upload me-2"></i>Upload CSV File
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if candidates.pages > 1 %}
+<nav aria-label="Candidates pagination" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if candidates.has_prev %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('dashboard', page=candidates.prev_num, search=search_query, status=status_filter, source=source_filter, score=score_filter) }}">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+        </li>
+        {% endif %}
+        
+        {% for page_num in candidates.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+            {% if page_num %}
+                {% if page_num != candidates.page %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('dashboard', page=page_num, search=search_query, status=status_filter, source=source_filter, score=score_filter) }}">
+                        {{ page_num }}
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item active">
+                    <span class="page-link">{{ page_num }}</span>
+                </li>
+                {% endif %}
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">…</span>
+                </li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if candidates.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="{{ url_for('dashboard', page=candidates.next_num, search=search_query, status=status_filter, source=source_filter, score=score_filter) }}">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+<!-- Candidate Detail Modal -->
+<div class="modal fade" id="candidateModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Candidate Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="candidateDetails">
+                <div class="text-center">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function viewCandidate(candidateId) {
+    const modal = new bootstrap.Modal(document.getElementById('candidateModal'));
+    const modalBody = document.getElementById('candidateDetails');
+    
+    // Show loading spinner
+    modalBody.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    `;
+    
+    modal.show();
+    
+    // Fetch candidate details
+    fetch(`/api/candidate/${candidateId}`)
+        .then(response => response.json())
+        .then(data => {
+            modalBody.innerHTML = generateCandidateDetailHTML(data);
+        })
+        .catch(error => {
+            modalBody.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Failed to load candidate details.
+                </div>
+            `;
+        });
+}
+
+function generateCandidateDetailHTML(candidate) {
+    let html = `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Personal Information</h6>
+                <table class="table table-borderless">
+                    <tr><td><strong>Name:</strong></td><td>${candidate.name || 'N/A'}</td></tr>
+                    <tr><td><strong>Email:</strong></td><td>${candidate.email || 'N/A'}</td></tr>
+                    <tr><td><strong>Phone:</strong></td><td>${candidate.phone || 'N/A'}</td></tr>
+                    <tr><td><strong>Location:</strong></td><td>${candidate.location || 'N/A'}</td></tr>
+                    <tr><td><strong>Nationality:</strong></td><td>${candidate.nationality || 'N/A'}</td></tr>
+                    <tr><td><strong>Gender:</strong></td><td>${candidate.gender || 'N/A'}</td></tr>
+                    <tr><td><strong>Age:</strong></td><td>${candidate.age || 'N/A'}</td></tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <h6>Professional Information</h6>
+                <table class="table table-borderless">
+                    <tr><td><strong>Profession:</strong></td><td>${candidate.profession || 'N/A'}</td></tr>
+                    <tr><td><strong>Designation:</strong></td><td>${candidate.designation || 'N/A'}</td></tr>
+                    <tr><td><strong>Experience:</strong></td><td>${candidate.total_experience_years ? candidate.total_experience_years + ' years' : 'N/A'}</td></tr>
+                    <tr><td><strong>Companies Worked:</strong></td><td>${candidate.total_companies_worked || 'N/A'}</td></tr>
+                    <tr><td><strong>Education:</strong></td><td>${candidate.highest_education || 'N/A'}</td></tr>
+                    <tr><td><strong>Resume Score:</strong></td><td>${candidate.resume_score ? candidate.resume_score + '/100' : 'Not scored'}</td></tr>
+                    <tr><td><strong>LinkedIn:</strong></td><td>${candidate.linkedin ? `<a href="${candidate.linkedin}" target="_blank">Profile</a>` : 'N/A'}</td></tr>
+                </table>
+            </div>
+        </div>
+    `;
+    
+    if (candidate.skills && candidate.skills.length > 0) {
+        html += `
+            <h6>Skills</h6>
+            <div class="mb-3">
+                ${candidate.skills.map(skill => `<span class="badge bg-primary me-1 mb-1">${skill}</span>`).join('')}
+            </div>
+        `;
+    }
+    
+    if (candidate.industries_worked_in && candidate.industries_worked_in.length > 0) {
+        html += `
+            <h6>Industries</h6>
+            <div class="mb-3">
+                ${candidate.industries_worked_in.map(industry => `<span class="badge bg-info me-1 mb-1">${industry}</span>`).join('')}
+            </div>
+        `;
+    }
+    
+    if (candidate.companies_worked_in && candidate.companies_worked_in.length > 0) {
+        html += `
+            <h6>Previous Companies</h6>
+            <div class="mb-3">
+                ${candidate.companies_worked_in.map(company => `<span class="badge bg-success me-1 mb-1">${company}</span>`).join('')}
+            </div>
+        `;
+    }
+    
+    if (candidate.languages && candidate.languages.length > 0) {
+        html += `
+            <h6>Languages</h6>
+            <div class="mb-3">
+                ${candidate.languages.map(language => `<span class="badge bg-warning me-1 mb-1">${language}</span>`).join('')}
+            </div>
+        `;
+    }
+    
+    return html;
+}
+
+// Auto-refresh processing status every 30 seconds
+setInterval(() => {
+    // Check if there are any recent jobs running
+    fetch('/api/job-status/recent')
+        .then(response => response.json())
+        .then(data => {
+            if (data.has_running_jobs) {
+                // Refresh the page to show updated data
+                window.location.reload();
+            }
+        })
+        .catch(() => {
+            // Ignore errors for this background check
+        });
+}, 30000);
+</script>
+{% endblock %}
